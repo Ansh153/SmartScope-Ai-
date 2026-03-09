@@ -1,0 +1,11 @@
+[
+  {
+    "timestamp": "2026-03-09T21:12:04.287015",
+    "inputs": {
+      "hours": 5.0,
+      "attendance": 85.0,
+      "previous": 75.0
+    },
+    "prediction": 79.98
+  }
+]

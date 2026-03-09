@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartScope AI - Advanced Student Score Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .prediction-result {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .feature-icon {
+            color: #667eea;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                            <h1 class="h2">SmartScope AI</h1>
+                            <p class="text-muted">Advanced Student Score Prediction System</p>
+                            <div class="btn-group mb-3" role="group">
+                                <button type="button" class="btn btn-outline-primary active" onclick="showSection('single')">Single Prediction</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="showSection('batch')">Batch Prediction</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="showSection('analytics')">Analytics</button>
+                            </div>
+                        </div>
+
+                        <div id="singlePrediction" class="prediction-section">
+                        <form id="predictionForm" action="/predict" method="post" class="mb-4">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-clock feature-icon"></i>Hours Studied
+                                    </label>
+                                    <input type="number" class="form-control" name="hours" min="0" max="24" step="0.5" required>
+                                    <div class="form-text">Enter hours per week (0-24)</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-user-check feature-icon"></i>Attendance (%)
+                                    </label>
+                                    <input type="number" class="form-control" name="attendance" min="0" max="100" required>
+                                    <div class="form-text">Enter attendance percentage (0-100)</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-chart-line feature-icon"></i>Previous Score
+                                    </label>
+                                    <input type="number" class="form-control" name="previous" min="0" max="100" required>
+                                    <div class="form-text">Enter previous exam score (0-100)</div>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic me-2"></i>Predict Score
+                                </button>
+                            </div>
+                        </form>
+                        </div>
+
+                        <div id="batchPrediction" class="prediction-section" style="display: none;">
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-file-csv text-success me-2"></i>Batch Prediction
+                                </h5>
+                                <p class="text-muted">Upload a CSV file with columns: hours_studied, attendance, previous_score</p>
+                                <form id="batchForm" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <input type="file" class="form-control" id="csvFile" accept=".csv" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-upload me-2"></i>Upload & Predict
+                                    </button>
+                                </form>
+                                <div id="batchResults" class="mt-3" style="display: none;">
+                                    <h6>Results:</h6>
+                                    <div id="resultsTable"></div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div id="analytics" class="prediction-section" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-chart-pie text-info me-2"></i>Model Performance
+                                        </h5>
+                                        <div id="modelMetrics"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-database text-warning me-2"></i>Data Insights
+                                        </h5>
+                                        <div id="dataInsights"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+
+                        {% if prediction_text %}
+                        <div class="prediction-result text-center">
+                            <i class="fas fa-star fa-2x mb-2"></i>
+                            <h3 class="mb-0">{{ prediction_text }}</h3>
+                        </div>
+                        {% endif %}
+
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-chart-bar text-success me-2"></i>Model Insights
+                                        </h5>
+                                        <canvas id="featureImportanceChart" width="200" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-history text-info me-2"></i>Recent Predictions
+                                        </h5>
+                                        <div id="recentPredictions" class="small">
+                                            <!-- Recent predictions will be loaded here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Section switching
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.prediction-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            // Show selected section
+            document.getElementById(sectionName + 'Prediction').style.display = 'block';
+
+            // Update button states
+            document.querySelectorAll('.btn-group .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Load data for analytics if needed
+            if (sectionName === 'analytics') {
+                loadAnalytics();
+            }
+        }
+
+        // Feature importance chart
+        const ctx = document.getElementById('featureImportanceChart').getContext('2d');
+        const featureImportanceChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Hours Studied', 'Attendance', 'Previous Score'],
+                datasets: [{
+                    data: [35, 40, 25],
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+                    hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+
+        // Form validation
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            const hours = parseFloat(document.querySelector('input[name="hours"]').value);
+            const attendance = parseFloat(document.querySelector('input[name="attendance"]').value);
+            const previous = parseFloat(document.querySelector('input[name="previous"]').value);
+
+            if (hours < 0 || hours > 24) {
+                alert('Hours studied must be between 0 and 24');
+                e.preventDefault();
+                return;
+            }
+            if (attendance < 0 || attendance > 100) {
+                alert('Attendance must be between 0 and 100');
+                e.preventDefault();
+                return;
+            }
+            if (previous < 0 || previous > 100) {
+                alert('Previous score must be between 0 and 100');
+                e.preventDefault();
+                return;
+            }
+        });
+
+        // Batch prediction
+        document.getElementById('batchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Please select a CSV file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/batch_predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else {
+                    displayBatchResults(data.predictions);
+                }
+            })
+            .catch(error => {
+                alert('Error processing file: ' + error.message);
+            });
+        });
+
+        function displayBatchResults(predictions) {
+            const resultsDiv = document.getElementById('batchResults');
+            const tableDiv = document.getElementById('resultsTable');
+
+            let html = '<table class="table table-striped"><thead><tr>';
+            if (predictions.length > 0) {
+                Object.keys(predictions[0]).forEach(key => {
+                    html += `<th>${key.replace('_', ' ').toUpperCase()}</th>`;
+                });
+                html += '</tr></thead><tbody>';
+
+                predictions.forEach(row => {
+                    html += '<tr>';
+                    Object.values(row).forEach(value => {
+                        html += `<td>${value}</td>`;
+                    });
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+            }
+
+            tableDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+        }
+
+        // Load analytics data
+        function loadAnalytics() {
+            // Load model metrics
+            fetch('/model_metrics')
+            .then(response => response.json())
+            .then(data => {
+                const metricsDiv = document.getElementById('modelMetrics');
+                if (data.error) {
+                    metricsDiv.innerHTML = '<p class="text-danger">Error loading metrics</p>';
+                } else {
+                    metricsDiv.innerHTML = `
+                        <p><strong>Model Type:</strong> ${data.model_type}</p>
+                        <p><strong>R² Score:</strong> ${data.r2_score.toFixed(4)}</p>
+                        <p><strong>Mean Squared Error:</strong> ${data.mean_squared_error.toFixed(4)}</p>
+                        <p><strong>Dataset Size:</strong> ${data.dataset_size} samples</p>
+                    `;
+                }
+            });
+
+            // Load data insights
+            fetch('/data_insights')
+            .then(response => response.json())
+            .then(data => {
+                const insightsDiv = document.getElementById('dataInsights');
+                if (data.error) {
+                    insightsDiv.innerHTML = '<p class="text-danger">Error loading insights</p>';
+                } else {
+                    insightsDiv.innerHTML = `
+                        <p><strong>Total Samples:</strong> ${data.total_samples}</p>
+                        <p><strong>Average Score:</strong> ${data.average_score.toFixed(2)}</p>
+                        <p><strong>Score Range:</strong> ${data.score_range.min} - ${data.score_range.max}</p>
+                        <p><strong>Correlations:</strong></p>
+                        <ul>
+                            <li>Hours vs Score: ${data.correlations.hours_score.toFixed(3)}</li>
+                            <li>Attendance vs Score: ${data.correlations.attendance_score.toFixed(3)}</li>
+                            <li>Previous vs Score: ${data.correlations.previous_score.toFixed(3)}</li>
+                        </ul>
+                    `;
+                }
+            });
+        }
+
+        // Load recent predictions on page load
+        window.onload = function() {
+            fetch('/prediction_history')
+            .then(response => response.json())
+            .then(data => {
+                const historyDiv = document.getElementById('recentPredictions');
+                if (data.history && data.history.length > 0) {
+                    let html = '<ul class="list-unstyled">';
+                    data.history.slice(-5).reverse().forEach(entry => {
+                        const date = new Date(entry.timestamp).toLocaleString();
+                        html += `<li class="mb-2">
+                            <small class="text-muted">${date}</small><br>
+                            <strong>${entry.prediction}</strong> (H:${entry.inputs.hours}, A:${entry.inputs.attendance}, P:${entry.inputs.previous})
+                        </li>`;
+                    });
+                    html += '</ul>';
+                    historyDiv.innerHTML = html;
+                } else {
+                    historyDiv.innerHTML = '<p class="text-muted">No predictions yet</p>';
+                }
+            });
+        };
+    </script>
+</body>
+</html>
